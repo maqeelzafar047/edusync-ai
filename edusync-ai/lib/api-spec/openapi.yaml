@@ -1,0 +1,220 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: kits
+    description: Student success kit operations
+  - name: stats
+    description: Dashboard statistics
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /kits:
+    get:
+      operationId: listKits
+      tags: [kits]
+      summary: List all generated kits
+      responses:
+        "200":
+          description: List of kits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Kit"
+    post:
+      operationId: createKit
+      tags: [kits]
+      summary: Create a new kit from YouTube URL or PDF text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateKitBody"
+      responses:
+        "201":
+          description: Created kit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Kit"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /kits/{id}:
+    get:
+      operationId: getKit
+      tags: [kits]
+      summary: Get a kit by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Kit details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Kit"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteKit
+      tags: [kits]
+      summary: Delete a kit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Stats overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Kit:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        sourceType:
+          type: string
+          enum: [youtube, pdf]
+        sourceUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        summary:
+          type: string
+          nullable: true
+        mcqs:
+          type: string
+          nullable: true
+        urduTranslation:
+          type: string
+          nullable: true
+        romanUrduTranslation:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - sourceType
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateKitBody:
+      type: object
+      properties:
+        title:
+          type: string
+        sourceType:
+          type: string
+          enum: [youtube, pdf]
+        sourceUrl:
+          type: string
+          nullable: true
+        pdfText:
+          type: string
+          nullable: true
+      required:
+        - title
+        - sourceType
+
+    DashboardStats:
+      type: object
+      properties:
+        totalKits:
+          type: integer
+        completedKits:
+          type: integer
+        youtubeSources:
+          type: integer
+        pdfSources:
+          type: integer
+      required:
+        - totalKits
+        - completedKits
+        - youtubeSources
+        - pdfSources
+
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

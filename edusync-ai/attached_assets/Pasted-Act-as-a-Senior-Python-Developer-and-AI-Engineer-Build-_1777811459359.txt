@@ -1,0 +1,45 @@
+Act as a Senior Python Developer and AI Engineer. Build the "EduSync AI" platform as a single-page Streamlit application using the following specifications:
+
+1. Project Architecture & Fast Performance
+Core Goal: Create a tool that takes a YouTube URL or PDF and generates a "Student Success Kit".  
+
+Performance Fix: You MUST use a single, structured JSON prompt to the Gemini API to generate the Summary, MCQs, and Urdu/Roman Urdu translations simultaneously. This eliminates the "long time to generate" issue by reducing multiple API calls into one.
+
+Extraction: Use youtube_transcript_api for videos and PyMuPDF (fitz) for rapid PDF text extraction.  
+
+2. User Interface (UI) Design
+Sidebar Navigation: Implement four tabs exactly as shown in the provided images: Dashboard, New Kit, My Kits, and Study Assistant.  
+
+Theme: Use a clean, dark-themed professional dashboard style.
+
+Dashboard View: Display four stats cards: Total Kits, Completed, YouTube Sources, and PDF Sources.  
+
+System Status: Add a small "System Status: All services operational" indicator at the bottom of the sidebar.  
+
+3. Feature Logic
+New Kit:
+
+Allow users to choose between "YouTube Video" and "PDF Document".  
+
+Provide a "Generate Kit" button that triggers the extraction and AI processing.
+
+Success Kit Output:
+
+Summary: Concise bullet points.  
+
+MCQs: 5-10 questions with options and an answer key.  
+
+Urdu Support: Provide both Pure Urdu (Nastaleeq style) and Roman Urdu translations.  
+
+My Kits: Use st.session_state to store a history of created kits so the user can review them without re-generating.  
+
+4. Technical Requirements & Files
+Language: Python 3.10+.
+
+Libraries: streamlit, google-generativeai, youtube-transcript-api, pymupdf, python-dotenv.
+
+API Security: Use os.getenv("GEMINI_API_KEY"). Do not hardcode keys.
+
+Error Handling: Use try-except blocks for every step (Extraction, AI Generation, UI Rendering) to ensure the app never crashes.
+
+Generate the full code for main.py, a requirements.txt file, and a README with setup instructions right now.
